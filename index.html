@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uk" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TileMaster Pro - Mobile Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+        }
+        .glass-card { 
+            background: white; 
+            border-radius: 2rem; 
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.04); 
+            border: 1px solid #f1f5f9; 
+        }
+        .input-mobile {
+            appearance: none;
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .input-mobile:focus {
+            border-color: #f59e0b;
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        }
+        .btn-active:active {
+            transform: scale(0.96);
+        }
+        .bottom-sheet {
+            max-height: 90vh;
+            border-radius: 2.5rem 2.5rem 0 0;
+        }
+        /* Приховати скролбар для чистого вигляду */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="text-slate-900 h-full overflow-x-hidden">
+
+    <div class="max-w-md mx-auto px-5 py-6">
+        <!-- Header -->
+        <header class="text-center mb-8 pt-4">
+            <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-3">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 3.45l8.27 14.3H3.73L12 5.45zM11 16h2v2h-2v-2zm0-7h2v5h-2V9z"/></svg>
+                Pro Edition 2026
+            </div>
+            <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight">TileMaster</h1>
+            <p class="text-slate-500 text-sm mt-1">Професійний калькулятор виробництва</p>
+        </header>
+
+        <!-- Main Form -->
+        <main class="glass-card p-6 space-y-6">
+            <div class="space-y-2">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-2">Площа об'єкту (м²)</label>
+                <input type="number" id="target-area" value="20" step="0.5" class="input-mobile w-full rounded-2xl p-5 text-3xl font-black text-amber-600">
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[11px] font-bold text-slate-400 uppercase ml-2">Форма та розмір</label>
+                <div class="relative">
+                    <select id="form-type" class="input-mobile w-full rounded-2xl p-4 font-bold text-slate-700 cursor-pointer">
+                        <option value="0.02" data-name="Цеглинка (20x10)">Цеглинка (20x10 см)</option>
+                        <option value="0.09" data-name="Старе Місто">Старе Місто (мікс)</option>
+                        <option value="0.09" data-name="Квадрат (30x30)">Квадрат (30x30 см)</option>
+                        <option value="0.16" data-name="Плита (40x40)">Плита (40x40 см)</option>
+                        <option value="0.25" data-name="Ромб (Великий)">Ромб (Великий)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold text-slate-400 uppercase ml-2">Товщина (см)</label>
+                    <select id="tile-thickness" class="input-mobile w-full rounded-2xl p-4 font-bold text-sm">
+                        <option value="3">3 см</option>
+                        <option value="4" selected>4 см</option>
+                        <option value="6">6 см</option>
+                        <option value="8">8 см</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold text-slate-400 uppercase ml-2">Мішалка (л)</label>
+                    <input type="number" id="mixer-volume" value="140" class="input-mobile w-full rounded-2xl p-4 font-bold text-sm">
+                </div>
+            </div>
+
+            <button onclick="calculate()" class="btn-active w-full bg-slate-900 text-white py-5 rounded-2xl font-extrabold text-lg shadow-lg shadow-slate-200 transition-all active:bg-black">
+                РОЗРАХУВАТИ ЗАМОВЛЕННЯ
+            </button>
+        </main>
+        
+        <p class="text-center text-[10px] text-slate-400 mt-6 uppercase tracking-[0.2em]">Engineering Solutions © 2026</p>
+    </div>
+
+    <!-- Results Modal (Bottom Sheet style for Mobile) -->
+    <div id="modal" class="fixed inset-0 z-50 hidden flex items-end justify-center">
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-white w-full max-w-md bottom-sheet shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom duration-300">
+            
+            <!-- Handle for dragging feel -->
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mt-4 mb-2"></div>
+
+            <div class="p-6 overflow-y-auto space-y-6 pb-12">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-xl font-black text-slate-900 uppercase">Технологічна карта</h2>
+                        <p id="res-form-name" class="text-[11px] font-bold text-amber-600 uppercase"></p>
+                    </div>
+                    <button onclick="closeModal()" class="p-2 bg-slate-100 rounded-full text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-4 bg-orange-50 rounded-2xl border border-orange-100">
+                        <p class="text-[9px] font-bold text-orange-400 uppercase">Всього штук</p>
+                        <p id="res-total-items" class="text-xl font-black text-orange-900">0</p>
+                    </div>
+                    <div class="p-4 bg-orange-50 rounded-2xl border border-orange-100">
+                        <p class="text-[9px] font-bold text-orange-400 uppercase">Форм на заміс</p>
+                        <p id="res-batch-items" class="text-xl font-black text-orange-900">0</p>
+                    </div>
+                </div>
+
+                <!-- Batch Recipe -->
+                <div class="bg-amber-50 rounded-3xl p-5 border border-amber-100">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-6 h-6 bg-amber-500 rounded-lg flex items-center justify-center text-white text-[10px] font-bold">1</div>
+                        <h3 class="text-xs font-black text-amber-900 uppercase">Рецепт на один заміс</h3>
+                    </div>
+                    <div id="batch-recipe" class="grid grid-cols-2 gap-3">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Totals -->
+                <div class="space-y-3">
+                    <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Загальна потреба</h3>
+                    <div id="total-materials" class="space-y-2">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Global Summary -->
+                <div class="flex gap-3">
+                    <div class="flex-1 bg-slate-100 p-4 rounded-2xl">
+                        <p class="text-[9px] font-bold text-slate-400 uppercase">Замісів</p>
+                        <p id="res-total-batches" class="text-lg font-black text-slate-700">0</p>
+                    </div>
+                    <div class="flex-1 bg-slate-900 p-4 rounded-2xl">
+                        <p class="text-[9px] font-bold text-slate-500 uppercase">Вага бетону</p>
+                        <p id="res-total-weight" class="text-lg font-black text-white">0 <span class="text-xs font-normal opacity-50">кг</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const area = parseFloat(document.getElementById('target-area').value) || 0;
+            const thickness = parseFloat(document.getElementById('tile-thickness').value) || 0;
+            const mixerVol = parseFloat(document.getElementById('mixer-volume').value) || 0;
+            
+            const formSelect = document.getElementById('form-type');
+            const formAreaM2 = parseFloat(formSelect.value);
+            const formName = formSelect.options[formSelect.selectedIndex].getAttribute('data-name');
+
+            // Розрахунки об'ємів
+            const volumeM3 = area * (thickness / 100);
+            const density = 2350; // кг/м3 для вібропресованої плитки
+            const totalWeight = volumeM3 * density;
+
+            // Кількість виробів
+            const totalItems = Math.ceil(area / formAreaM2);
+            
+            // Логіка замісу (завантаження мішалки на 60%)
+            const batchVolumeL = mixerVol * 0.6;
+            const batchWeight = (batchVolumeL / 1000) * density;
+            const batchesCount = Math.ceil(totalWeight / batchWeight);
+            const weightPerBatch = totalWeight / batchesCount;
+            const itemsPerBatch = Math.ceil(totalItems / batchesCount);
+
+            // Рецептура (пропорція 1:2:3 для міцного бетону)
+            const getRecipe = (w) => ({
+                cement: w * 0.18,      // ~420кг на куб
+                sand: w * 0.35,        // пісок
+                stone: w * 0.42,       // щебінь/відсів
+                water: (w * 0.18) * 0.4, // В/Ц відношення 0.4
+                plast: (w * 0.18) * 0.01, // 1% від цементу
+                pigment: (w * 0.18) * 0.03 // 3% від цементу
+            });
+
+            const batch = getRecipe(weightPerBatch);
+            const total = getRecipe(totalWeight);
+
+            // Оновлення UI
+            document.getElementById('res-form-name').innerText = formName + ` (${thickness} см)`;
+            document.getElementById('res-total-items').innerText = totalItems + " шт";
+            document.getElementById('res-batch-items').innerText = itemsPerBatch + " шт";
+            document.getElementById('res-total-batches').innerText = batchesCount;
+            document.getElementById('res-total-weight').innerText = Math.round(totalWeight);
+
+            // Вивід рецепту замісу
+            const batchContainer = document.getElementById('batch-recipe');
+            batchContainer.innerHTML = createBatchItem('Цемент', batch.cement, 'кг') +
+                                     createBatchItem('Пісок', batch.sand, 'кг') +
+                                     createBatchItem('Щебінь', batch.stone, 'кг') +
+                                     createBatchItem('Вода', batch.water, 'л') +
+                                     createBatchItem('Пласт.', batch.plast * 1000, 'г') +
+                                     createBatchItem('Колір', batch.pigment * 1000, 'г');
+
+            // Загальна кількість
+            const totalContainer = document.getElementById('total-materials');
+            totalContainer.innerHTML = createTotalItem('Цемент M500', total.cement, 'кг') +
+                                      createTotalItem('Пісок митий', total.sand, 'кг') +
+                                      createTotalItem('Щебінь (відсів)', total.stone, 'кг') +
+                                      createTotalItem('Пластифікатор', total.plast, 'кг');
+
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function createBatchItem(label, val, unit) {
+            return `
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-amber-100/50">
+                    <p class="text-[8px] font-black text-amber-500 uppercase mb-0.5">${label}</p>
+                    <p class="text-base font-black text-slate-800">${val.toFixed(1)}<span class="text-[10px] ml-0.5 font-bold opacity-40">${unit}</span></p>
+                </div>
+            `;
+        }
+
+        function createTotalItem(label, val, unit) {
+            return `
+                <div class="flex justify-between items-center p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+                    <span class="text-xs font-bold text-slate-500">${label}</span>
+                    <span class="font-black text-slate-900">${Math.round(val)} ${unit}</span>
+                </div>
+            `;
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
